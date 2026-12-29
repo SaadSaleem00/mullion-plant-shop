@@ -305,5 +305,5 @@ a:hover { text-decoration-thickness: 2px; }
 .small-guides .guide strong { font-size: 1.25rem; }
 @media (max-width: 800px) { .small-guides { grid-template-columns: 1fr; } .small-guides .guide a { display: grid; grid-template-columns: 7rem 1fr; gap: 1rem; align-items: center; } .small-guides .guide img { margin: 0; } .plant-more { padding-inline: 1rem; } }
 
-@media (max-width: 800px) { .west-wall { column-gap: .75rem; padding-inline: 1rem; } .west header div { padding: 1.4rem 1rem .6rem; } .pane img { height: calc(100% - 6.4rem); } .guide-wall .guide { margin-bottom: 2rem; } }
+@media (max-width: 800px) { .west-wall { column-gap: .75rem; padding-inline: 1rem; } .west header div { padding: 1.4rem 1rem .6rem; } .pane img { height: calc(100% - 5.6rem); } .pane-text { width: 100%; max-width: none; min-height: 5.7rem; align-content: start; } .guide-wall .guide { margin-bottom: 2rem; } }
 @media (max-width: 480px) { .lights i { width: 1.08rem; height: 1.2rem; } }
