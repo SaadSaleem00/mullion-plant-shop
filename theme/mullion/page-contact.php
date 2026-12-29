@@ -1,0 +1,3 @@
+<?php get_header(); while ( have_posts() ) : the_post(); ?>
+<div class="contact"><div class="contact-side"><h1><?php the_title(); ?></h1><p><?php echo esc_html( get_the_excerpt() ); ?></p><img src="<?php echo esc_url( mullion_img( 'small' ) ); ?>" alt="<?php esc_attr_e( 'Three hands holding small potted plants', 'mullion' ); ?>"></div><div id="form"><?php the_content(); ?></div></div>
+<?php endwhile; get_footer(); ?>

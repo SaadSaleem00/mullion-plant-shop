@@ -1,0 +1,3 @@
+<?php get_header(); while ( have_posts() ) : the_post(); ?>
+<article class="guide-page"><header><?php the_post_thumbnail( 'large', array( 'alt' => '' ) ); ?><div><p class="small"><a href="<?php echo esc_url( get_post_type_archive_link( 'care_guide' ) ); ?>"><?php esc_html_e( 'Plant care', 'mullion' ); ?></a>, <?php echo esc_html( get_post_meta( get_the_ID(), 'mullion_time', true ) ); ?></p><h1><?php the_title(); ?></h1><p><?php echo esc_html( get_the_excerpt() ); ?></p></div></header><div class="prose"><?php the_content(); ?></div></article>
+<?php endwhile; get_footer(); ?>

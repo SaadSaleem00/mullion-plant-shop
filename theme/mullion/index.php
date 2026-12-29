@@ -1,0 +1,4 @@
+<?php get_header(); $q = get_search_query(); ?>
+<div class="page-head"><h1><?php echo is_search() ? esc_html( trim( $q ) ? sprintf( __( 'Results for “%s”', 'mullion' ), $q ) : __( 'What are you looking for?', 'mullion' ) ) : esc_html( get_the_archive_title() ); ?></h1></div>
+<div class="band"><?php if ( have_posts() && ( ! is_search() || trim( $q ) ) ) : ?><ul class="cards cards-4"><?php while ( have_posts() ) { the_post(); if ( 'product' === get_post_type() ) { get_template_part( 'parts/card' ); } else { printf( '<li class="card card-text"><a href="%s"><strong>%s</strong><span>%s</span></a></li>', esc_url( get_permalink() ), esc_html( get_the_title() ), esc_html( wp_trim_words( get_the_excerpt(), 16 ) ) ); } } ?></ul><?php the_posts_pagination(); else : ?><p><?php esc_html_e( 'Nothing found. Try a plant name, like calathea, or a problem, like yellow leaves.', 'mullion' ); ?></p><?php get_search_form(); endif; ?></div>
+<?php get_footer(); ?>

@@ -1,0 +1,1 @@
+<li class="guide"><a href="<?php the_permalink(); ?>"><?php the_post_thumbnail( 'woocommerce_thumbnail', array( 'alt' => '', 'loading' => 'lazy' ) ); ?><span><strong><?php the_title(); ?></strong><span><?php echo esc_html( get_the_excerpt() ); ?></span><b><?php echo esc_html( get_post_meta( get_the_ID(), 'mullion_time', true ) ); ?></b></span></a></li>
