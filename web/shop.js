@@ -1,10 +1,10 @@
-// Runs only in the web copy. It answers the shop's cart requests from the browser, because there is no server behind it.
+// The live address has no server behind it, so this keeps the basket in the browser.
 (() => {
-  const KEY = 'mullion-demo-basket';
+  const KEY = 'mullion-basket';
   const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
   const write = (cart) => { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch { /* private window */ } };
   let list;
-  const products = () => (list ??= realFetch('/demo-products.json').then((r) => r.json()));
+  const products = () => (list ??= realFetch('/plants.json').then((r) => r.json()));
   const realFetch = window.fetch.bind(window);
 
   async function view() {
@@ -39,32 +39,31 @@
   const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 
   async function checkout(form) {
-    const lines = document.querySelector('.demo-lines');
-    const cart = await view();
-    const goods = Number(cart.totals.total_items);
-    document.querySelector('.demo-checkout').hidden = !cart.items_count;
-    document.querySelector('.demo-empty').hidden = !!cart.items_count;
-    lines.replaceChildren(...cart.items.map((i) => el('li', {}, el('img', { src: i.images[0]?.thumbnail || '', alt: '', width: 72, height: 72 }), el('span', { textContent: `${[i.name, ...i.variation.map((v) => v.value)].join(', ')}, ${i.quantity} ×` }), el('strong', { textContent: money(i.price * i.quantity) }))));
-    const sum = () => {
+    const show = (name, value) => document.querySelectorAll(`.pay-${name}`).forEach((n) => { n.textContent = value; });
+    let total = 0;
+    const draw = async () => {
+      const cart = await view();
+      const goods = Number(cart.totals.total_items);
       const delivery = goods >= 5000 ? 0 : 495; // Pence.
-      document.querySelector('.demo-delivery').textContent = delivery ? money(delivery) : 'Free';
-      document.querySelector('.demo-total').textContent = money(goods + delivery);
+      total = goods + delivery;
+      document.querySelector('.pay').hidden = !cart.items_count;
+      document.querySelector('.pay-empty').hidden = !!cart.items_count;
+      document.querySelector('.pay-lines').replaceChildren(...cart.items.map((i) => el('li', {}, el('img', { src: i.images[0]?.thumbnail || '', alt: '', width: 64, height: 80 }), el('span', { textContent: `${[i.name, ...i.variation.map((v) => v.value)].join(', ')}, ${i.quantity} ×` }), el('strong', { textContent: money(i.price * i.quantity) }))));
+      show('goods', money(goods));
+      show('delivery', delivery ? money(delivery) : 'Free');
+      show('total', money(total));
     };
-    sum();
+    await draw();
+    document.querySelector('.cart-drawer').addEventListener('close', draw);
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const note = document.querySelector('.demo-note');
-      if (form.elements.bank.value === 'decline') {
-        note.textContent = 'The demo bank declined this payment. Choose "Approve the payment" and place the order again.';
-        note.hidden = false;
-        note.focus();
-        return;
-      }
-      note.hidden = true;
+      show('name', form.elements.first.value.trim());
+      show('number', String(Date.now()).slice(-6));
+      show('paid', money(total));
       write({});
       document.querySelectorAll('.cart-count').forEach((n) => { n.hidden = true; });
-      document.querySelector('.demo-checkout').hidden = true;
-      const done = document.querySelector('.demo-done');
+      document.querySelector('.pay').hidden = true;
+      const done = document.querySelector('.pay-done');
       done.hidden = false;
       done.focus();
       scrollTo({ top: 0 });
@@ -80,9 +79,9 @@
   document.addEventListener('DOMContentLoaded', () => {
     const count = Object.values(read()).reduce((a, b) => a + b, 0);
     document.querySelectorAll('.cart-count').forEach((n) => { n.textContent = count; n.hidden = !count; });
-    const pay = document.querySelector('.demo-form');
+    const pay = document.querySelector('.pay-form');
     if (pay) checkout(pay);
-    const letter = document.querySelector('.contact-form');
+    const letter = document.querySelector('#form .contact-form');
     if (letter) contact(letter);
   });
 })();

@@ -15,7 +15,7 @@ foreach ( array( 'shop' => array( 'plants', 'All plants' ), 'cart' => array( 'ba
 
 $delivery = $put( 'page', 'delivery', 'Delivery', 'Tracked, to anywhere in the UK, in two to three days.', $h( array(
 	'# What it costs', '<table><thead><tr><th>Your plants cost</th><th>Delivery</th></tr></thead><tbody><tr><td>Less than £50</td><td>£4.95</td></tr><tr><td>£50 or more</td><td>Free</td></tr></tbody></table>',
-	'# When it leaves', 'We send plants on Monday, Tuesday and Wednesday. Orders placed before noon on those days go out the same day. Anything later waits until the next sending day, so no plant spends a weekend in a van.',
+	'# When it leaves', 'We send plants on Monday, Tuesday and Wednesday. Orders paid before noon on those days go out the same day. Anything later waits until the next sending day, so no plant spends a weekend in a van.',
 	'# When it is cold or very hot', 'Below 3 °C we add a heat pack and thicker paper. Above 28 °C we wait for a cooler day and email you the new date.',
 	'# When nobody is home', 'The driver leaves the box in a safe place out of the sun, or with a neighbour. You can choose one in the tracking email. Open the box the same day: the plant has been in the dark long enough.',
 	'# Where we do not send', 'We cannot send plants outside the United Kingdom, including the Republic of Ireland. Plants need extra papers to cross that border.' ) ) );
@@ -36,14 +36,16 @@ $cookies = $put( 'page', 'cookies', 'Cookies', 'We use only the cookies the bask
 $terms = $put( 'page', 'terms', 'Terms', 'The rules for buying from us, as short as we could make them.', $h( array(
 	'# Your order', 'The contract starts when we email you that your plants are on their way. If we cannot send something, we tell you and give your money back.',
 	'# Plants are not all the same', 'Photos show a typical plant. Yours will have its own shape. Pot size and height are correct to within about 10%.',
+	'# Paying', 'After you order, we check your plants and email you a secure payment link. Your plants leave when it is paid. If you do not pay within three days, we cancel the order and it costs you nothing.',
 	'# Prices', 'Prices are in pounds and include VAT where it applies. If a price is clearly a mistake, we ask you before we do anything.',
 	'# Safety', 'Some of our plants are harmful if a person or animal eats them. Every plant page says so. Keep those out of reach of children and pets.',
 	'# If something goes wrong', 'Tell us first, and we will try to fix it. The law of England and Wales applies. If you live in Scotland or Northern Ireland, you can also use the courts there.' ) ) );
 $about = $put( 'page', 'about', 'About Mullion', 'A mullion is the bar between two panes of a window. We thought that was a good place to start a plant shop.', $h( array(
 	'Most plant shops sort by size, colour or price. Then the plant goes home to a window it hates. So we turned the shop around: you start with your window, and we show you what lives there.',
 	'# How we choose', 'A plant gets in if it does well in a normal home, with normal heating and a normal amount of forgetting. We keep the list short, at about twenty plants.',
-	'# About this site', 'Mullion is a practice project, built with WordPress and WooCommerce to show a small shop from start to finish. It is not a real company. You can place orders, but nothing is sent and no money is taken.',
+	'# What we promise', 'Every plant page says what the plant needs and what it does not like, before you buy it. If a plant is wrong for your window, we would rather sell you a different one.',
 	'# Photos', 'The photos come from Unsplash. Most of the plants were photographed by <a href="https://unsplash.com/@feeypflanzen">feey</a>. Thank you to them, and to everyone who shares their pictures there.' ) ) );
+set_post_thumbnail( $about, $photo( 'shelf' ) );
 $contact = $put( 'page', 'contact', 'Ask about a plant', 'Tell us which way your window faces and what you have now. If a plant looks unwell, say how often you water it.', '<!-- wp:shortcode -->[mullion_contact]<!-- /wp:shortcode -->' );
 update_option( 'wp_page_for_privacy_policy', $privacy );
 update_option( 'woocommerce_terms_page_id', $terms );

@@ -42,10 +42,10 @@ $names = mullion_windows();
 
 <section class="band">
 	<div class="band-head"><h2><?php esc_html_e( 'When something looks wrong', 'mullion' ); ?></h2><p><a href="<?php echo esc_url( get_post_type_archive_link( 'care_guide' ) ); ?>"><?php esc_html_e( 'All care guides', 'mullion' ); ?></a></p></div>
-	<ol class="guide-list"><?php
+	<ul class="guides"><?php
 	$guides = new WP_Query( array( 'post_type' => 'care_guide', 'posts_per_page' => 3, 'orderby' => 'menu_order', 'order' => 'ASC', 'no_found_rows' => true ) );
 	while ( $guides->have_posts() ) { $guides->the_post(); get_template_part( 'parts/guide' ); }
 	wp_reset_postdata();
-	?></ol>
+	?></ul>
 </section>
 <?php get_footer(); ?>

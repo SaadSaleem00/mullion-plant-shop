@@ -98,13 +98,30 @@ startCart();
 
 // Phone menu.
 const menuButton = document.querySelector('.menu-button');
-const setMenu = (open) => { document.body.classList.toggle('menu-open', open); menuButton.setAttribute('aria-expanded', open); };
+const setMenu = (open) => { document.body.classList.toggle('menu-open', open); menuButton.setAttribute('aria-expanded', open); menuButton.textContent = open ? 'Close' : 'Menu'; };
 menuButton?.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
 addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+matchMedia('(min-width: 801px)').addEventListener('change', () => setMenu(false));
+document.querySelector('.cart-open')?.addEventListener('click', () => setMenu(false));
 
 // The button shows the price of the chosen size.
 document.querySelectorAll('.buy').forEach((form) => {
-  form.addEventListener('change', (e) => { if (e.target.dataset.price) form.querySelector('.buy-price').textContent = e.target.dataset.price; });
+  const amount = form.querySelector('.qty input');
+  if (!amount) return;
+  const [less, more] = form.querySelectorAll('.qty button');
+  const set = (value) => {
+    const most = Number(amount.max);
+    amount.value = Math.max(1, Math.min(most, Math.round(Number(value)) || 1));
+    less.disabled = Number(amount.value) <= 1;
+    more.disabled = Number(amount.value) >= most;
+  };
+  less.addEventListener('click', () => set(Number(amount.value) - 1));
+  more.addEventListener('click', () => set(Number(amount.value) + 1));
+  form.addEventListener('change', (e) => {
+    if (e.target.dataset.price) { form.querySelector('.buy-price').textContent = e.target.dataset.price; amount.max = e.target.dataset.max; }
+    set(amount.value);
+  });
+  set(amount.value);
 });
 
 // The filter on "All plants". The choice stays in the address, so it can be shared.

@@ -6,12 +6,12 @@
 <a class="skip" href="#main"><?php esc_html_e( 'Skip to content', 'mullion' ); ?></a>
 <header class="top">
 	<a class="logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php esc_attr_e( 'Mullion, home', 'mullion' ); ?>"><?php echo mullion_logo(); // phpcs:ignore -- fixed SVG. ?></a>
-	<nav class="menu" id="menu" aria-label="<?php esc_attr_e( 'Main', 'mullion' ); ?>"><?php wp_nav_menu( array( 'theme_location' => 'main', 'container' => false, 'depth' => 2, 'fallback_cb' => false ) ); ?></nav>
+	<nav class="main-nav" id="main-nav" aria-label="<?php esc_attr_e( 'Main', 'mullion' ); ?>"><?php wp_nav_menu( array( 'theme_location' => 'main', 'container' => false, 'depth' => 2, 'fallback_cb' => false ) ); ?></nav>
 	<div class="tools">
 		<a class="tool-account" href="<?php echo esc_url( wc_get_page_permalink( 'myaccount' ) ); ?>"><?php esc_html_e( 'Account', 'mullion' ); ?></a>
 		<?php $count = WC()->cart ? WC()->cart->get_cart_contents_count() : 0; ?>
 		<a class="cart-open" href="<?php echo esc_url( wc_get_cart_url() ); ?>"><?php esc_html_e( 'Basket', 'mullion' ); ?> <span class="cart-count" <?php echo $count ? '' : 'hidden'; ?>><?php echo esc_html( $count ); ?></span></a>
-		<button class="menu-button" type="button" aria-expanded="false" aria-controls="menu"><?php esc_html_e( 'Menu', 'mullion' ); ?></button>
+		<button class="menu-button" type="button" aria-expanded="false" aria-controls="main-nav"><?php esc_html_e( 'Menu', 'mullion' ); ?></button>
 	</div>
 </header>
 <dialog class="cart-drawer is-empty" aria-labelledby="cart-title">

@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Mullion Shop
- * Description: Plant details, collections that fill themselves, care guides, a contact form, a demo payment method and an Elementor widget.
+ * Description: Plant details, collections that fill themselves, care guides, a contact form and an Elementor widget.
  * Version: 1.0.0
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
@@ -19,6 +19,6 @@ add_action(
 		}
 	}
 );
-foreach ( array( 'plants', 'guides', 'contact', 'payment', 'outbox', 'elementor' ) as $mullion_part ) {
+foreach ( array( 'plants', 'guides', 'contact', 'outbox', 'elementor' ) as $mullion_part ) {
 	require __DIR__ . "/includes/$mullion_part.php";
 }

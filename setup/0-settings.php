@@ -7,7 +7,7 @@ $options = array(
 	'woocommerce_enable_guest_checkout' => 'yes', 'woocommerce_enable_myaccount_registration' => 'yes', 'woocommerce_enable_reviews' => 'no', 'woocommerce_registration_generate_password' => 'no', 'woocommerce_manage_stock' => 'yes', 'woocommerce_notify_low_stock_amount' => 2,
 	'woocommerce_thumbnail_cropping' => 'custom', 'woocommerce_thumbnail_cropping_custom_width' => 4, 'woocommerce_thumbnail_cropping_custom_height' => 5, 'woocommerce_feature_order_attribution_enabled' => 'no', 'woocommerce_allow_tracking' => 'no', 'woocommerce_show_marketplace_suggestions' => 'no', 'woocommerce_task_list_hidden' => 'yes', 'woocommerce_onboarding_profile' => array( 'skipped' => true ),
 	'woocommerce_permalinks' => array( 'product_base' => '/plant', 'category_base' => 'for', 'tag_base' => 'plant-tag', 'attribute_base' => '', 'use_verbose_page_rules' => false ),
-	'woocommerce_mullion_demo_settings' => array( 'enabled' => 'yes', 'title' => 'Demo payment', 'description' => 'This is a practice shop. Choose what the bank should answer. No card is needed and no money is taken.' ),
+	'woocommerce_cod_settings' => array( 'enabled' => 'yes', 'title' => 'Payment link by email', 'description' => 'We check your plants first, then email you a secure payment link. Nothing is charged today.', 'instructions' => 'We are checking your plants now. Your payment link comes by email within one working day.', 'enable_for_methods' => array(), 'enable_for_virtual' => 'yes' ),
 	'default_pingback_flag' => 0, 'default_ping_status' => 'closed', 'default_comment_status' => 'closed',
 );
 foreach ( $options as $key => $value ) { update_option( $key, $value ); }

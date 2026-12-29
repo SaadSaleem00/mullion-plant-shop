@@ -16,7 +16,7 @@ function mullion_plant( $post = null ) {
 	foreach ( $product->is_type( 'variable' ) ? $product->get_children() : array() as $id ) {
 		$size = wc_get_product( $id );
 		if ( $size && $size->is_purchasable() ) {
-			$sizes[] = array( 'id' => $id, 'name' => $size->get_attribute( 'pa_size' ), 'pot' => $size->get_description(), 'price' => (float) $size->get_price(), 'stock' => $size->is_in_stock() );
+			$sizes[] = array( 'id' => $id, 'name' => $size->get_attribute( 'pa_size' ), 'pot' => $size->get_description(), 'price' => (float) $size->get_price(), 'stock' => $size->is_in_stock(), 'max' => max( 1, min( 20, (int) ( $size->get_stock_quantity() ?? 20 ) ) ) );
 		}
 	}
 	return array(
@@ -32,6 +32,7 @@ function mullion_plant( $post = null ) {
 		'pets'    => 'yes' === $product->get_meta( 'mullion_pets' ),
 		'sizes'   => $sizes,
 		'price'   => (float) $product->get_price(),
+		'max'     => max( 1, min( 20, (int) ( $product->get_stock_quantity() ?? 20 ) ) ),
 		'images'  => array_filter( array_merge( array( $product->get_image_id() ), $product->get_gallery_image_ids() ) ),
 	);
 }

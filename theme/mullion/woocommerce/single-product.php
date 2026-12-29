@@ -23,7 +23,7 @@ while ( have_posts() ) :
 </article>
 <section class="place"><h2><?php esc_html_e( 'Where it will be happy', 'mullion' ); ?></h2><ul><?php foreach ( mullion_windows() as $key => $name ) { $ok = in_array( $key, $plant['windows'], true ); printf( '<li class="place-%s %s"><strong>%s</strong><span>%s</span><b>%s</b></li>', esc_attr( $key ), $ok ? 'yes' : 'no', esc_html( $name ), esc_html( $words[ $key ] ), $ok ? esc_html__( 'Yes', 'mullion' ) : esc_html__( 'No', 'mullion' ) ); } ?></ul></section>
 <div class="plant-more"><div class="prose"><?php the_content(); ?></div>
-	<ul class="guide-list"><?php $guides = new WP_Query( array( 'post_type' => 'care_guide', 'posts_per_page' => 2, 'orderby' => 'menu_order', 'order' => 'ASC', 'no_found_rows' => true ) ); while ( $guides->have_posts() ) { $guides->the_post(); get_template_part( 'parts/guide' ); } wp_reset_postdata(); ?></ul></div>
+	<ul class="guides small-guides"><?php $guides = new WP_Query( array( 'post_type' => 'care_guide', 'posts_per_page' => 2, 'orderby' => 'menu_order', 'order' => 'ASC', 'no_found_rows' => true ) ); while ( $guides->have_posts() ) { $guides->the_post(); get_template_part( 'parts/guide' ); } wp_reset_postdata(); ?></ul></div>
 <section class="band"><div class="band-head"><h2><?php esc_html_e( 'Happy at the same window', 'mullion' ); ?></h2></div><ul class="cards cards-4"><?php
 	$same = new WP_Query( array( 'post_type' => 'product', 'posts_per_page' => 4, 'post__not_in' => array( $plant['id'] ), 'orderby' => 'menu_order', 'order' => 'ASC', 'no_found_rows' => true, 'meta_query' => array( array( 'key' => 'mullion_windows', 'value' => $plant['windows'][0] ?? 'n', 'compare' => 'LIKE' ) ) ) );
 	while ( $same->have_posts() ) { $same->the_post(); get_template_part( 'parts/card' ); }

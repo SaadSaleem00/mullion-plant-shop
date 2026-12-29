@@ -9,7 +9,7 @@ add_action(
 	}
 );
 function mullion_topics() {
-	return array( 'choose' => __( 'Help me choose a plant', 'mullion-shop' ), 'sick' => __( 'My plant looks unwell', 'mullion-shop' ), 'order' => __( 'An order', 'mullion-shop' ), 'office' => __( 'Plants for an office', 'mullion-shop' ) );
+	return array( 'choose' => __( 'Help me choose a plant', 'mullion-shop' ), 'sick' => __( 'My plant looks unwell', 'mullion-shop' ), 'order' => __( 'An order', 'mullion-shop' ), 'office' => __( 'Plants for an office', 'mullion-shop' ), 'other' => __( 'Something else', 'mullion-shop' ) );
 }
 add_shortcode(
 	'mullion_contact',
