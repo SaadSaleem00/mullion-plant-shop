@@ -1,0 +1,365 @@
+{
+  "id": "mullionUnpaid001",
+  "name": "6. Mullion: unpaid orders",
+  "nodes": [
+    {
+      "id": "fc8663fd-f4e8-4a78-aaf2-0a426e26b3b6",
+      "name": "Note -60 -330",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -330
+      ],
+      "parameters": {
+        "content": "## 1. Every morning at 10\nIt also starts from the button in WordPress: WooCommerce > Automation > Check unpaid orders now.",
+        "width": 620,
+        "height": 200
+      }
+    },
+    {
+      "id": "ddd18c0b-9056-49cf-a5ca-74266c439a3b",
+      "name": "Note 600 -330",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        600,
+        -330
+      ],
+      "parameters": {
+        "content": "## 2. Remind once, then let go\nAfter 1 day: one reminder. After 3 days: cancel, and the plants go back in stock, as the terms say.\nWordPress checks the age again itself, so a mistake here cannot cancel a fresh order.",
+        "width": 900,
+        "height": 200
+      }
+    },
+    {
+      "id": "b370bd45-a7c3-4636-bad0-ef74cebacb7f",
+      "name": "Every day at 10:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        -160
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 10 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "f471712c-29e7-4243-b3f6-ccd24353c01e",
+      "name": "Or start it by hand",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "4782cb92-fe0a-49a2-b6da-aed2276dff54",
+      "name": "Button in WordPress",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        160
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "mullion-unpaid",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "mullionSecret001",
+          "name": "Mullion secret key"
+        }
+      },
+      "webhookId": "mullion-unpaid"
+    },
+    {
+      "id": "a0cf5f5d-dd2c-442d-8e76-e392d736dc5a",
+      "name": "Answer 200",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        160
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"ok\":true}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "acf0a17b-1d07-4e6a-bca7-674fc39e4085",
+      "name": "Get unpaid orders",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "url": "http://127.0.0.1:8100/wp-json/mullion-automation/v1/unpaid",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "mullionSecret001",
+          "name": "Mullion secret key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "69398077-df5e-4e76-bb66-269d9d5c5142",
+      "name": "One order at a time",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "fieldToSplitOut": "orders",
+        "options": {}
+      }
+    },
+    {
+      "id": "4901f1c4-7c4c-4705-b1ca-f8d63be48093",
+      "name": "How old is it?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "9a69f1be-717b-4d1a-94b9-e3858087fa0d",
+                    "leftValue": "={{ $json.days }}",
+                    "rightValue": 3,
+                    "operator": {
+                      "type": "number",
+                      "operation": "gte"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "3 days or more"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "57c6aece-ddc4-47bd-80d8-f3a40d780f13",
+                    "leftValue": "={{ $json.days >= 1 && !$json.reminded }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "1 or 2 days"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "03e6d472-e6a3-4daa-bacc-7226c9e24ada",
+      "name": "Cancel it",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        -100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://127.0.0.1:8100/wp-json/mullion-automation/v1/orders/{{ $json.order_id }}/cancel",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "mullionSecret001",
+          "name": "Mullion secret key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "05dbeb22-9a83-435b-8c91-84a99a2e3814",
+      "name": "Send one reminder",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://127.0.0.1:8100/wp-json/mullion-automation/v1/orders/{{ $json.order_id }}/remind",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "mullionSecret001",
+          "name": "Mullion secret key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    }
+  ],
+  "connections": {
+    "Every day at 10:00": {
+      "main": [
+        [
+          {
+            "node": "Get unpaid orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Or start it by hand": {
+      "main": [
+        [
+          {
+            "node": "Get unpaid orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Button in WordPress": {
+      "main": [
+        [
+          {
+            "node": "Answer 200",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answer 200": {
+      "main": [
+        [
+          {
+            "node": "Get unpaid orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get unpaid orders": {
+      "main": [
+        [
+          {
+            "node": "One order at a time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One order at a time": {
+      "main": [
+        [
+          {
+            "node": "How old is it?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "How old is it?": {
+      "main": [
+        [
+          {
+            "node": "Cancel it",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send one reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/London",
+    "errorWorkflow": "ostraProblems001"
+  },
+  "pinData": {},
+  "tags": []
+}

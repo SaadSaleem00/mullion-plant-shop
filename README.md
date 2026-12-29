@@ -34,12 +34,25 @@ WooCommerce does not have automatic collections. In this shop, every product has
 
 <br>
 
+## Plants do not like cold vans
+
+A plant that is happy at your window can still die on the way there. On every plant page you can type your postcode. The shop asks [postcodes.io](https://postcodes.io) where that is and [Open-Meteo](https://open-meteo.com) what the weather will be, then says: yes, yes with a heat pack, or better wait.
+
+When an order arrives, the shop tells n8n. n8n checks the same weather and writes on the order how to pack it. Every morning it also looks for unpaid orders: one friendly reminder after a day, and after three days the plants go back on the shelf. Messages from the contact form are sorted too, with a draft answer that a person reads first.
+
+If n8n or the weather is down, nothing gets lost. The order is saved first, and the shop tries again later.
+
+<br>
+
 ## Where things are
 
 | | |
 |---|---|
 | [`theme/mullion`](theme/mullion) | How the shop looks. The six collection pages are in `woocommerce/`, one file each |
 | [`plugin/mullion-shop`](plugin/mullion-shop) | What it can do: plant details, collections, care guides, the contact form and an Elementor widget |
+| [`plugin/mullion-delivery`](plugin/mullion-delivery) | The postcode check and the weather |
+| [`plugin/mullion-automation`](plugin/mullion-automation) | The line between the shop and n8n: orders, unpaid orders and messages |
+| [`n8n`](n8n) | The three workflows, without any keys |
 | [`setup`](setup) | The settings, plants and pages, so the shop can be built again from nothing |
 | [`web`](web) | A copy of every page that runs without a server |
 | [`tools`](tools) | The script that makes that copy |

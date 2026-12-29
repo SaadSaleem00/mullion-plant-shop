@@ -31,7 +31,7 @@ const ownStyle = `<style>.pay{display:grid;grid-template-columns:1.3fr 1fr;gap:v
 
 function clean(html, page) {
   // The shop's own scripts and WordPress service links have no server to talk to here.
-  html = html.replace(/<script\b([^>]*)>[\s\S]*?<\/script>\s*/g, (all, a) => (/mullion-js-module|script-module-data-mullion|ld\+json/.test(a) ? all : ''));
+  html = html.replace(/<script\b([^>]*)>[\s\S]*?<\/script>\s*/g, (all, a) => (/mullion-js-module|mullion-delivery-js|script-module-data-mullion|ld\+json/.test(a) ? all : ''));
   html = html.replace(/<link\b[^>]*(?:rel=["'](?:alternate|EditURI|shortlink|https:\/\/api\.w\.org\/|modulepreload)["'])[^>]*>\s*/g, '');
   html = html.replace(/<meta name=["']generator["'][^>]*>\s*/g, '').replace(/<input[^>]*name=["'](?:mullion_nonce|_wp_http_referer|action|woocommerce-[^"']*)["'][^>]*>/g, '');
   html = html.replace(/<form class="search"[\s\S]*?<\/form>/g, '').replace(/action="[^"]*admin-post\.php"/g, 'action="/contact/"');

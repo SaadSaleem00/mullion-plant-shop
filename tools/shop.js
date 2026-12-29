@@ -19,7 +19,29 @@
   }
   const answer = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
+  // The postcode box: the plugin asks both APIs on the server. Here the browser asks them, with the same rules.
+  async function travel(postcode) {
+    const none = { message: 'We cannot find this postcode. Use a full UK postcode, like LS1 4AP.' };
+    if (!/^[a-z]{1,2}\d[a-z\d]?\s*\d[a-z]{2}$/i.test(postcode.trim())) return answer(none, 404);
+    const found = await realFetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(postcode.trim())}`);
+    if (found.status === 404) return answer(none, 404);
+    const { result: place } = await found.json();
+    const { daily } = await (await realFetch(`https://api.open-meteo.com/v1/forecast?latitude=${place.latitude.toFixed(1)}&longitude=${place.longitude.toFixed(1)}&daily=temperature_2m_min,temperature_2m_max&timezone=Europe%2FLondon&forecast_days=14`)).json();
+    const hour = Number(new Date().toLocaleString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', hour12: false }));
+    let first = null;
+    for (let i = hour < 12 ? 0 : 1; i + 3 < daily.time.length; i++) {
+      const day = new Date(`${daily.time[i]}T12:00:00Z`).getUTCDay();
+      if (day < 1 || day > 3) continue; // Plants leave on Monday, Tuesday and Wednesday.
+      const min = Math.min(...daily.temperature_2m_min.slice(i, i + 4));
+      const max = Math.max(...daily.temperature_2m_max.slice(i, i + 4));
+      first ??= { min, max };
+      if (max <= 28) return answer({ town: place.admin_district, send_on: daily.time[i], ...(first.max > 28 ? { plan: 'wait', ...first } : { plan: min < 3 ? 'heat_pack' : 'normal', min, max }) });
+    }
+    return answer({ town: place.admin_district, send_on: '', plan: 'wait', ...first });
+  }
+
   window.fetch = async (url, options = {}) => {
+    if (String(url).includes('/mullion/v1/travel')) return travel(new URL(url, location.href).searchParams.get('postcode') || '');
     const path = String(url).split('/wc/store/v1')[1];
     if (!path) return realFetch(url, options);
     const all = await products();

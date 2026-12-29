@@ -1,0 +1,503 @@
+{
+  "id": "mullionOrder0001",
+  "name": "5. Mullion: how to pack an order",
+  "nodes": [
+    {
+      "id": "75ba3027-e394-45ca-a7ed-a353c7ec625e",
+      "name": "Note -60 -330",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -330
+      ],
+      "parameters": {
+        "content": "## 1. Is it a real order?\nWordPress sends every new order here with a secret key. A wrong key gets 403, a missing postcode gets 400.\nNo name and no email are sent, because packing does not need them.",
+        "width": 620,
+        "height": 200
+      }
+    },
+    {
+      "id": "6b44a5c6-cbec-4294-925b-916970819653",
+      "name": "Note 600 -330",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        600,
+        -330
+      ],
+      "parameters": {
+        "content": "## 2. Two external APIs\npostcodes.io turns the postcode into a place. Open-Meteo gives the weather there.\nIf one is down, a person checks the order. It never gets lost.",
+        "width": 660,
+        "height": 200
+      }
+    },
+    {
+      "id": "156068a9-a210-423f-9c39-abc0b038c70d",
+      "name": "Note 1300 -330",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1300,
+        -330
+      ],
+      "parameters": {
+        "content": "## 3. Decide and tell the shop\nBelow 3 °C: heat pack. Above 28 °C: wait. The answer goes back to the order in WooCommerce.",
+        "width": 900,
+        "height": 200
+      }
+    },
+    {
+      "id": "5a8c02c2-b219-493c-bdd4-6975e2c341e3",
+      "name": "Order arrives",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "mullion-order",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "mullionSecret001",
+          "name": "Mullion secret key"
+        }
+      },
+      "webhookId": "mullion-order"
+    },
+    {
+      "id": "b18b1a4b-dffd-4c7e-874b-d2c14b66fad0",
+      "name": "Is anything missing?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "dceba5af-97cd-474b-bcac-2f1471907b24",
+              "leftValue": "={{ Number($json.body.order_id) }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            },
+            {
+              "id": "35887a23-f4ed-4e31-89ab-fabf1d62a9d1",
+              "leftValue": "={{ $json.body.postcode }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "fbe73cb4-4945-44ca-9b6e-c0219c73df48",
+      "name": "Answer 200, thank you",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        -100
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"ok\":true}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "e8944f1b-c054-425a-a718-43af095cfbe5",
+      "name": "Answer 400, incomplete",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        120
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"ok\":false,\"error\":\"order_id or postcode is missing\"}",
+        "options": {
+          "responseCode": 400
+        }
+      }
+    },
+    {
+      "id": "7ea72bd6-a213-491a-9db2-fa1c1582b165",
+      "name": "Find the postcode",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        -100
+      ],
+      "parameters": {
+        "url": "=https://api.postcodes.io/postcodes/{{ encodeURIComponent($('Order arrives').item.json.body.postcode) }}",
+        "options": {
+          "timeout": 10000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "cfb63b04-72f4-4309-99e9-9d209dd3602a",
+      "name": "Is it a real place?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        -100
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "d41c9731-da3e-40e5-a51c-821fd7627a6c",
+              "leftValue": "={{ $json.result?.latitude }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "78227cb6-0f46-4b8a-b415-8c4e12ace40b",
+      "name": "Get the weather",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        -180
+      ],
+      "parameters": {
+        "url": "=https://api.open-meteo.com/v1/forecast?latitude={{ $json.result.latitude.toFixed(1) }}&longitude={{ $json.result.longitude.toFixed(1) }}&daily=temperature_2m_min,temperature_2m_max&timezone=Europe%2FLondon&forecast_days=14",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "d16dc2a6-582d-45e1-9c4b-9199b10c2d3e",
+      "name": "Decide how to pack",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        -180
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Plants leave on Monday, Tuesday and Wednesday, and travel for up to 3 days.\n// The limits (3 and 28 degrees) come from WordPress, so the rule is only changed in one place.\nconst order = $('Order arrives').item.json.body;\nconst place = $('Find the postcode').item.json.result;\nconst days = $json.daily;\nconst town = place.admin_district;\nif (!days?.time) return { json: { plan: 'check', note: `We could not get the weather for ${town}. Look at the forecast before you pack.` } };\nlet day = DateTime.now().setZone('Europe/London');\nif (day.hour >= 12) day = day.plus({ days: 1 });\nlet first = null;\nfor (let i = 0; i < 12; i++, day = day.plus({ days: 1 })) {\n  if (day.weekday > 3) continue;\n  const at = days.time.indexOf(day.toISODate());\n  if (at < 0 || at + 3 >= days.time.length) break;\n  const min = Math.min(...days.temperature_2m_min.slice(at, at + 4));\n  const max = Math.max(...days.temperature_2m_max.slice(at, at + 4));\n  first ??= { min, max };\n  if (max > order.limits.hot) continue;\n  const send = day.toFormat('cccc d LLLL');\n  if (first.max > order.limits.hot) return { json: { plan: 'wait', note: `${town} reaches ${first.max} °C. Wait until ${send} and email the customer the new date.` } };\n  const weather = `${town}: ${min} °C to ${max} °C on the way.`;\n  return { json: min < order.limits.cold ? { plan: 'heat_pack', note: `${weather} Add a heat pack and thicker paper. Send on ${send}.` } : { plan: 'normal', note: `${weather} No extra packing. Send on ${send}.` } };\n}\nreturn { json: first ? { plan: 'wait', note: `${town} stays above ${order.limits.hot} °C. Wait for a cooler day.` } : { plan: 'check', note: `There is no forecast for ${town} yet.` } };"
+      }
+    },
+    {
+      "id": "62f38dcc-b048-4ead-8e64-d29722207f5a",
+      "name": "A person must check",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1320,
+        40
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "eed1dfa8-4490-4253-9f05-7d441963f560",
+              "name": "plan",
+              "value": "check",
+              "type": "string"
+            },
+            {
+              "id": "25b2f083-9cca-4755-b4f6-b2aabf62526a",
+              "name": "note",
+              "value": "={{ 'We could not find the postcode ' + $('Order arrives').item.json.body.postcode + '. Ask the customer before you pack.' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "610a1850-ae83-4cbb-8d2f-91369fc95d8f",
+      "name": "Save it on the order",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1560,
+        -100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://127.0.0.1:8100/wp-json/mullion-automation/v1/orders/{{ $('Order arrives').item.json.body.order_id }}/packing",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ plan: $json.plan, note: $json.note }) }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "mullionSecret001",
+          "name": "Mullion secret key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "4fd0ac03-c4ba-4d63-a3e8-d53eccbac694",
+      "name": "Does it need extra work?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1780,
+        -100
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "6cb5807e-45b0-4045-9773-d39a01a5a376",
+              "leftValue": "={{ $json.plan }}",
+              "rightValue": "normal",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a5c178e8-082d-4bd5-b390-4a834b421d8b",
+      "name": "Email the owner",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2000,
+        -180
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8100/wp-json/mullion-automation/v1/notify",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ subject: 'Order ' + $('Order arrives').item.json.body.order_id + ' needs extra care', message: ($('Decide how to pack').isExecuted ? $('Decide how to pack').item.json.note : $('A person must check').item.json.note) + '\\n\\nPlants: ' + $('Order arrives').item.json.body.items }) }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "mullionSecret001",
+          "name": "Mullion secret key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    }
+  ],
+  "connections": {
+    "Order arrives": {
+      "main": [
+        [
+          {
+            "node": "Is anything missing?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is anything missing?": {
+      "main": [
+        [
+          {
+            "node": "Answer 200, thank you",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Answer 400, incomplete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answer 200, thank you": {
+      "main": [
+        [
+          {
+            "node": "Find the postcode",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find the postcode": {
+      "main": [
+        [
+          {
+            "node": "Is it a real place?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is it a real place?": {
+      "main": [
+        [
+          {
+            "node": "Get the weather",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "A person must check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get the weather": {
+      "main": [
+        [
+          {
+            "node": "Decide how to pack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decide how to pack": {
+      "main": [
+        [
+          {
+            "node": "Save it on the order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A person must check": {
+      "main": [
+        [
+          {
+            "node": "Save it on the order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save it on the order": {
+      "main": [
+        [
+          {
+            "node": "Does it need extra work?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Does it need extra work?": {
+      "main": [
+        [
+          {
+            "node": "Email the owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/London",
+    "errorWorkflow": "ostraProblems001"
+  },
+  "pinData": {},
+  "tags": []
+}

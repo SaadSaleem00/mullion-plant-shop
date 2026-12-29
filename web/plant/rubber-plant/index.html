@@ -30,6 +30,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 :root :where(.wp-block-pullquote){font-size: 1.5em;line-height: 1.6;}
 /*# sourceURL=global-styles-inline-css */
 </style>
+<link rel='stylesheet' id='mullion-delivery-css' href='/wp-content/plugins/mullion-delivery/assets/travel.css?ver=1798578280' media='all' />
 <style id="woocommerce-inline-inline-css">
 .woocommerce form .form-row .required { visibility: visible; }
 /*# sourceURL=woocommerce-inline-inline-css */
@@ -100,7 +101,13 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 				<label class="size"><input type="radio" name="add-to-cart" value="120" data-max="3" data-price="£79.00" ><span><strong>Large</strong><span>24 cm pot, about 110 cm tall</span><b>£79.00</b></span></label>
 			</fieldset>
 			<div class="buy-row"><label class="hide" for="qty-117">How many</label><span class="qty"><button type="button" data-step="-1" aria-label="One less">−</button><input id="qty-117" name="quantity" type="number" value="1" min="1" max="14" inputmode="numeric"><button type="button" data-step="1" aria-label="One more">+</button></span><button class="button" type="submit">Add to basket <span class="buy-price">£15.00</span></button></div>
-	</form>		<dl class="facts">
+	</form>		<form class="travel" data-url="/wp-json/mullion/v1/travel" novalidate>
+			<label for="travel-postcode">Can it travel to you this week?</label>
+			<div><input id="travel-postcode" name="postcode" autocomplete="postal-code" maxlength="12" placeholder="Your postcode"><button type="submit">Check the weather</button></div>
+			<p class="travel-answer" role="status" hidden></p>
+			<p class="travel-source">Weather data by <a href="https://open-meteo.com/" rel="nofollow">Open-Meteo.com</a></p>
+		</form>
+				<dl class="facts">
 			<div><dt>Window</dt><dd><span class="lights" role="img" aria-label="Happy at a window facing east, west"><i class="off">N</i><i class="on on-e">E</i><i class="off">S</i><i class="on on-w">W</i></span></dd></div>
 			<div><dt>Water</dt><dd>every 12 days</dd></div>
 			<div><dt>Grows to</dt><dd>2 m</dd></div>
@@ -169,4 +176,5 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 <script id="wp-script-module-data-mullion" type="application/json">
 {"api":"/wp-json/wc/store/v1","nonce":""}
 </script>
-<script type="application/ld+json">{"@context":"https://schema.org/","@type":"Product","@id":"https://mullion-plants.vercel.app/plant/rubber-plant/#product","name":"Rubber plant","url":"https://mullion-plants.vercel.app/plant/rubber-plant/","description":"Thick, dark leaves on a straight stem. A small tree for people without a garden.","image":["https://mullion-plants.vercel.app/wp-content/uploads/2026/12/rubber-plant-1.webp","https://mullion-plants.vercel.app/wp-content/uploads/2026/12/rubber-plant-2.webp"],"sku":117,"offers":[{"@type":"AggregateOffer","lowPrice":"15.00","highPrice":"79.00","offerCount":3,"priceValidUntil":"2027-12-31","availability":"https://schema.org/InStock","url":"https://mullion-plants.vercel.app/plant/rubber-plant/","seller":{"@type":"Organization","name":"Mullion","url":"https://mullion-plants.vercel.app"},"priceCurrency":"GBP"}],"category":"East window"}</script>			</body></html>
+<script type="application/ld+json">{"@context":"https://schema.org/","@type":"Product","@id":"https://mullion-plants.vercel.app/plant/rubber-plant/#product","name":"Rubber plant","url":"https://mullion-plants.vercel.app/plant/rubber-plant/","description":"Thick, dark leaves on a straight stem. A small tree for people without a garden.","image":["https://mullion-plants.vercel.app/wp-content/uploads/2026/12/rubber-plant-1.webp","https://mullion-plants.vercel.app/wp-content/uploads/2026/12/rubber-plant-2.webp"],"sku":117,"offers":[{"@type":"AggregateOffer","lowPrice":"15.00","highPrice":"79.00","offerCount":3,"priceValidUntil":"2027-12-31","availability":"https://schema.org/InStock","url":"https://mullion-plants.vercel.app/plant/rubber-plant/","seller":{"@type":"Organization","name":"Mullion","url":"https://mullion-plants.vercel.app"},"priceCurrency":"GBP"}],"category":"East window"}</script>			<script id="mullion-delivery-js" src="/wp-content/plugins/mullion-delivery/assets/travel.js?ver=1798577680"></script>
+</body></html>

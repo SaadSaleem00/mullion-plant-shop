@@ -1,0 +1,13 @@
+.travel { margin: 1.4rem 0; padding: 1rem 1.1rem 1.1rem; background: var(--panel); }
+.travel label { display: block; font-weight: 600; margin-bottom: .5rem; }
+.travel > div { display: flex; gap: .5rem; }
+.travel input { flex: 1; min-width: 0; height: 3rem; padding: 0 .8rem; border: 1px solid #7b8a83; border-radius: 0; background: #fff; color: inherit; font: inherit; text-transform: uppercase; }
+.travel input::placeholder { text-transform: none; color: #5b6a63; }
+.travel button { height: 3rem; padding: 0 1rem; border: 0; border-radius: 0; background: #17231f; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.travel button:disabled { opacity: .55; }
+.travel-answer { margin: .8rem 0 0; padding: .7rem .85rem; border-left: 6px solid var(--n); background: #fff; }
+.travel-answer.is-normal { border-color: #5f8f5a; }
+.travel-answer.is-cold { border-color: var(--n); }
+.travel-answer.is-hot { border-color: var(--w); }
+.travel-answer.is-bad { border-color: #b3261e; }
+@media (max-width: 400px) { .travel > div { flex-direction: column; } .travel button, .travel input { flex: none; width: 100%; } }.travel-source { margin: .6rem 0 0; font-size: .85rem; color: var(--soft); }
